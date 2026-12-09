@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>(function(){var t="dark";try{var s=window.localStorage.getItem("casuconsulto-theme");if(s==="light"||s==="dark")t=s;}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<script src="/assets/shared/js/site-config.js"></script>
+<script>(function(){var t="dark";try{var s=window.localStorage.getItem((window.SITE_CONFIG && window.SITE_CONFIG.themeKey) || "casuconsulto-theme");if(s==="light"||s==="dark")t=s;}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -379,7 +380,10 @@ function fmtDur(sec){if(!sec&&sec!==0)return '—';sec=Math.round(sec);return Ma
 function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
 function initials(t){var w=String(t||'?').replace(/[^a-zA-Z0-9 ]/g,' ').trim().split(/\s+/);return ((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase()}
 function originLabel(o){return {'cover':'Cover','remaster':'Remaster','extension':'Extension','upload':'Upload'}[o]||'Plain generation'}
-function ytUrl(id){return 'https://www.youtube.com/watch?v='+id}
+function cfgUrl(k,d){return (window.SITE_CONFIG && window.SITE_CONFIG[k]) || d}
+function ytUrl(id){return cfgUrl('youtubeWatchUrl','https://www.youtube.com/watch?v=')+id}
+function cdnUrl(id,ext){return cfgUrl('sunoCdnBase','https://cdn1.suno.ai/')+id+'.'+ext}
+function sunoUrl(id){return cfgUrl('sunoSongUrl','https://suno.com/song/')+id}
 function ytFor(id){return ytBySuno[id]||[]}
 function audioLink(t){return t.audio_url?'<a href="'+esc(t.audio_url)+'" target="_blank" rel="noopener">Audio ↗</a>':''}
 
@@ -484,7 +488,7 @@ function dateRange(g){
 function takeRow(t,i){
   var ytLinks=ytFor(t.id).map(function(v){return '<a href="'+esc(ytUrl(v.yt_id))+'" target="_blank" rel="noopener" style="color:var(--yt)">▶ YouTube</a>'}).join('');
   return '<div class="take"><div><strong>Take '+(i+1)+'</strong>'+(t.liked?' ♥ liked':'')+(t.visibility!=='public'?' · unpublished':'')+' · '+esc(fmtDate(t.created_at))+' · '+esc(t.model||'no model')+' · '+fmtDur(t.duration)+'<br><span class="tid">Clip ID <code>'+esc(t.id)+'</code></span></div>'
-    +'<div class="take-links"><a href="'+esc(t.song_url)+'" target="_blank" rel="noopener">Suno ↗</a>'+ytLinks+'<a href="https://cdn1.suno.ai/'+esc(t.id)+'.mp3" target="_blank" rel="noopener">MP3</a><a href="https://cdn1.suno.ai/'+esc(t.id)+'.mp4" target="_blank" rel="noopener">MP4</a>'+audioLink(t)+'<button data-song="'+esc(t.id)+'">Details</button></div></div>';
+    +'<div class="take-links"><a href="'+esc(t.song_url)+'" target="_blank" rel="noopener">Suno ↗</a>'+ytLinks+'<a href="'+cdnUrl(esc(t.id),'mp3')+'" target="_blank" rel="noopener">MP3</a><a href="'+cdnUrl(esc(t.id),'mp4')+'" target="_blank" rel="noopener">MP4</a>'+audioLink(t)+'<button data-song="'+esc(t.id)+'">Details</button></div></div>';
 }
 function renderSongs(){
   var flat=filteredSongs();
@@ -565,7 +569,7 @@ function openSong(id){
   var takesHtml='';
   if(sibs.length>1){
     takesHtml='<h3 style="margin-top:16px">All takes with this title ('+sibs.length+')</h3><div class="takes" style="border:1px solid var(--line);border-radius:8px;margin-top:6px">'+sibs.map(function(t,i){
-      return '<div class="take"><div><strong>Take '+(i+1)+'</strong>'+(t.id===s.id?' · <em>viewing</em>':'')+(t.liked?' ♥ liked':'')+(t.visibility!=='public'?' · unpublished':'')+' · '+esc(fmtDate(t.created_at))+' · '+esc(t.model||'no model')+' · '+fmtDur(t.duration)+'<br><span class="tid">Clip ID <code>'+esc(t.id)+'</code></span></div><div class="take-links"><a href="'+esc(t.song_url)+'" target="_blank" rel="noopener">Suno ↗</a>'+ytFor(t.id).map(function(v){return '<a href="'+esc(ytUrl(v.yt_id))+'" target="_blank" rel="noopener" style="color:var(--yt)">▶ YouTube</a>'}).join('')+'<a href="https://cdn1.suno.ai/'+esc(t.id)+'.mp3" target="_blank" rel="noopener">MP3</a><a href="https://cdn1.suno.ai/'+esc(t.id)+'.mp4" target="_blank" rel="noopener">MP4</a>'+audioLink(t)+(t.id===s.id?'':'<button data-song="'+esc(t.id)+'">Details</button>')+'</div></div>';
+      return '<div class="take"><div><strong>Take '+(i+1)+'</strong>'+(t.id===s.id?' · <em>viewing</em>':'')+(t.liked?' ♥ liked':'')+(t.visibility!=='public'?' · unpublished':'')+' · '+esc(fmtDate(t.created_at))+' · '+esc(t.model||'no model')+' · '+fmtDur(t.duration)+'<br><span class="tid">Clip ID <code>'+esc(t.id)+'</code></span></div><div class="take-links"><a href="'+esc(t.song_url)+'" target="_blank" rel="noopener">Suno ↗</a>'+ytFor(t.id).map(function(v){return '<a href="'+esc(ytUrl(v.yt_id))+'" target="_blank" rel="noopener" style="color:var(--yt)">▶ YouTube</a>'}).join('')+'<a href="'+cdnUrl(esc(t.id),'mp3')+'" target="_blank" rel="noopener">MP3</a><a href="'+cdnUrl(esc(t.id),'mp4')+'" target="_blank" rel="noopener">MP4</a>'+audioLink(t)+(t.id===s.id?'':'<button data-song="'+esc(t.id)+'">Details</button>')+'</div></div>';
     }).join('')+'</div>';
   }
   $('dlgBody').innerHTML='<button class="closebtn" onclick="document.getElementById(\'dlg\').close()">Close ✕</button>'
@@ -583,8 +587,8 @@ function openSong(id){
     +'<div class="actions"><a href="'+esc(s.song_url)+'" target="_blank" rel="noopener">Open on Suno ↗</a>'
     +(s.audio_url?'<a class="secondary" href="'+esc(s.audio_url)+'" target="_blank" rel="noopener">Listen (mp3) ↗</a>':'')
     +(yts.length?'<a href="'+esc(ytUrl(yts[0].yt_id))+'" target="_blank" rel="noopener" style="background:var(--yt);color:#fff">▶ Watch on YouTube ↗</a>':'')
-    +'<a class="secondary" href="https://cdn1.suno.ai/'+esc(s.id)+'.mp4" target="_blank" rel="noopener">Lyric video (.mp4) ↗</a>'
-    +'<a class="secondary" href="https://cdn1.suno.ai/'+esc(s.id)+'.mp3" target="_blank" rel="noopener">Audio (.mp3) ↗</a></div>';
+    +'<a class="secondary" href="'+cdnUrl(esc(s.id),'mp4')+'" target="_blank" rel="noopener">Lyric video (.mp4) ↗</a>'
+    +'<a class="secondary" href="'+cdnUrl(esc(s.id),'mp3')+'" target="_blank" rel="noopener">Audio (.mp3) ↗</a></div>';
   if(!$('dlg').open)$('dlg').showModal();
 }
 
@@ -797,7 +801,7 @@ function openLyric(id){
       +'</section>';
   }).join('') : '<pre>'+esc(l.lyric_text||'(no text)')+'</pre>';
   var copyHtml=sections.length? '<div class="copybox"><div class="sec-head"><h3>Copyable text</h3><button class="copy-toggle" data-copytext="1" aria-pressed="false">Copy text</button></div><textarea id="copyArea" rows="9" aria-label="Copyable text assembled from the sections you include"></textarea><p class="small muted" style="margin-top:6px">Starts with just the lyrics. Flip “Include in copy” on any section above to add its raw text here, in sheet order — flip it off to take it back out.</p></div>' : '';
-  var clips=ms.length? '<h3 style="margin-top:18px">Suno clips from this lyric ('+ms.length+')</h3>'+ms.slice(0,30).map(function(m){var sg=songById[m.suno_id];var ytl=ytFor(m.suno_id).map(function(v){return ' · <a href="'+esc(ytUrl(v.yt_id))+'" target="_blank" rel="noopener" style="color:var(--yt)">▶ YouTube ↗</a>'}).join('');return '<p class="small"><a href="https://suno.com/song/'+esc(m.suno_id)+'" target="_blank" rel="noopener">'+esc(m.suno_title)+' ↗</a> <span class="muted">('+esc(m.method)+(sg&&sg.visibility!=='public'?' · unpublished':'')+')</span>'+ytl+'</p>'}).join('')+(ms.length>30?'<p class="small muted">…and '+(ms.length-30)+' more</p>':'') : '<p class="small" style="margin-top:14px;color:var(--warn)"><strong>No clips yet.</strong> Nothing from this sheet exists anywhere in the Suno library — a draft or fragment that was never generated.</p>';
+  var clips=ms.length? '<h3 style="margin-top:18px">Suno clips from this lyric ('+ms.length+')</h3>'+ms.slice(0,30).map(function(m){var sg=songById[m.suno_id];var ytl=ytFor(m.suno_id).map(function(v){return ' · <a href="'+esc(ytUrl(v.yt_id))+'" target="_blank" rel="noopener" style="color:var(--yt)">▶ YouTube ↗</a>'}).join('');return '<p class="small"><a href="'+sunoUrl(esc(m.suno_id))+'" target="_blank" rel="noopener">'+esc(m.suno_title)+' ↗</a> <span class="muted">('+esc(m.method)+(sg&&sg.visibility!=='public'?' · unpublished':'')+')</span>'+ytl+'</p>'}).join('')+(ms.length>30?'<p class="small muted">…and '+(ms.length-30)+' more</p>':'') : '<p class="small" style="margin-top:14px;color:var(--warn)"><strong>No clips yet.</strong> Nothing from this sheet exists anywhere in the Suno library — a draft or fragment that was never generated.</p>';
   $('dlgBody').innerHTML='<button class="closebtn" onclick="document.getElementById(\'dlg\').close()">Close ✕</button>'
     +'<h2 style="padding-right:90px">'+esc(l.title)+'</h2>'
     +'<p class="small muted">'+esc(l.collection)+(l.track_number?' · track '+l.track_number:'')+' · '+esc(l.source_file_name||'')+'</p>'
